@@ -2,6 +2,8 @@
 // Her karede yalnızca hazır tuvaller basılır; ağır çizim önbelleklerde (tiles.js, sprites.js).
 
 import { COLS, ROWS, T, HOLE, PLAYER, MAX_TILE_PX } from './config.js';
+
+const CAM_ROWS = 10.5; // yakınlaşınca ekranda görünen satır sayısı
 import { tileImage, clearTileCache } from './art/tiles.js';
 import { drawBackground, drawCover } from './art/scenes.js';
 import { canvas, outlinedText } from './art/lib.js';
@@ -26,22 +28,28 @@ export class Render {
     this.H = Math.round(window.innerHeight * dpr);
     this.cv.width = this.W; this.cv.height = this.H;
     const hud = Math.round(this.H * 0.1);
-    const tile = Math.max(8, Math.floor(Math.min(this.W / COLS, (this.H - hud - this.H * 0.02) / ROWS, MAX_TILE_PX * dpr)));
+    this.hud = hud;
+    // Bölümün tamamı ekrana sığınca kamera sabit; telefonda kareler çok küçülecekse yakınlaşır ve kamera Popeye'ı izler
+    const fit = Math.floor(Math.min(this.W / COLS, (this.H - hud - this.H * 0.02) / ROWS, MAX_TILE_PX * dpr));
+    const minTile = Math.floor(this.H / CAM_ROWS);
+    this.follow = fit < minTile * 0.92;
+    const tile = Math.max(8, this.follow ? Math.min(minTile, Math.floor(this.W / 12)) : fit);
     this.tile = tile;
     this.fw = tile * COLS; this.fh = tile * ROWS;
     this.ox = Math.round((this.W - this.fw) / 2);
     this.oy = Math.round(hud + (this.H - hud - this.fh) / 2);
+    this._camT = -1;
     clearTileCache();
     setSpriteSize(tile);
     this.bg = null; this.layer = null; this.coverCv = null;
   }
 
   /** Bölüm değişti: tema arka planı ve karo katmanı yeniden */
-  setLevel(game) { this.game = game; this.bg = null; this.layer = null; }
+  setLevel(game) { this.game = game; this.bg = null; this.layer = null; this._camT = -1; }
 
   buildBg(world) {
     this.bg = canvas(this.W, this.H);
-    drawBackground(this.bg.getContext('2d'), this.W, this.H, world, { x: this.ox, y: this.oy, w: this.fw, h: this.fh, tile: this.tile });
+    drawBackground(this.bg.getContext('2d'), this.W, this.H, world, null);
   }
 
   buildLayer(world, W) {
@@ -63,7 +71,13 @@ export class Render {
     const ctx = this.ctx, w = g.world, s = this.tile, W = g.spec.world;
     if (!this.bg) this.buildBg(W);
     if (!this.layer || w.dirty) this.buildLayer(w, W);
+    this.camera(g);
     ctx.drawImage(this.bg, 0, 0);
+    const pad = s * 0.12;
+    ctx.fillStyle = W.panel;
+    ctx.fillRect(this.ox - pad, this.oy - pad, this.fw + pad * 2, this.fh + pad * 2);
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = Math.max(2, s * 0.06);
+    ctx.strokeRect(this.ox - pad, this.oy - pad, this.fw + pad * 2, this.fh + pad * 2);
     ctx.drawImage(this.layer, this.ox, this.oy);
     const X = (x) => this.ox + x * s, Y = (y) => this.oy + y * s;
 
@@ -124,6 +138,20 @@ export class Render {
       outlinedText(ctx, t.txt, X(t.x), Y(t.y - t.t * 0.8), s * 0.42, '#fff6b0', '#2a1408', 0.18);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** Yakın görünümde kamerayı Popeye'a doğru yumuşakça kaydırır (alan kenarlarında durur) */
+  camera(g) {
+    if (!this.follow) return;
+    const s = this.tile, pl = g.player;
+    const tx = this.fw > this.W ? Math.max(this.W - this.fw, Math.min(0, this.W / 2 - (pl.x + 0.5) * s)) : (this.W - this.fw) / 2;
+    const bottom = this.H - this.fh - s * 1.4; // alt sıra dokunmatik tuşların üstüne gelebilsin
+    const ty = Math.max(bottom, Math.min(this.hud, this.H * 0.52 - (pl.y + 0.5) * s));
+    const dt = this._camT < 0 ? 1 : Math.min(1, (g.time - this._camT) * 7);
+    if (this._camT < 0 || Math.abs(g.time - this._camT) > 1) { this._cx = tx; this._cy = ty; }
+    else { this._cx += (tx - this._cx) * dt; this._cy += (ty - this._cy) * dt; }
+    this._camT = g.time;
+    this.ox = Math.round(this._cx); this.oy = Math.round(this._cy);
   }
 
   frameOf(pose, a, g) {

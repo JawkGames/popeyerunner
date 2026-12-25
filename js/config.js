@@ -66,17 +66,17 @@ export const BOOST_SPECS = {
 export const LEVELS_PER_WORLD = 6;
 export const WORLDS = [
   { id: 'harbor', scene: 'harbor', pirate: 0.86,
-    sky: ['#ff9a5a', '#ffd9a0'], brick: ['#c4543a', '#9c3b28', '#e27a55'], mortar: '#5c2a1c', steel: ['#8d98a6', '#5f6a78'], ladder: ['#a8743e', '#6c4421'], rope: '#d8b07a', panel: 'rgba(40,18,10,0.30)' },
+    sky: ['#ff9a5a', '#ffd9a0'], brick: ['#c4543a', '#9c3b28', '#e27a55'], mortar: '#5c2a1c', steel: ['#8d98a6', '#5f6a78'], ladder: ['#a8743e', '#6c4421'], rope: '#d8b07a', panel: 'rgba(40,18,10,0.62)' },
   { id: 'ship', scene: 'ship', pirate: 0.9,
-    sky: ['#14244d', '#3d5b94'], brick: ['#b9844c', '#8a5d31', '#d8a466'], mortar: '#4a2e15', steel: ['#5a6370', '#3a414c'], ladder: ['#c79a5e', '#7d5a2f'], rope: '#e5cf98', panel: 'rgba(8,14,32,0.32)' },
+    sky: ['#14244d', '#3d5b94'], brick: ['#b9844c', '#8a5d31', '#d8a466'], mortar: '#4a2e15', steel: ['#5a6370', '#3a414c'], ladder: ['#c79a5e', '#7d5a2f'], rope: '#e5cf98', panel: 'rgba(8,14,32,0.62)' },
   { id: 'lighthouse', scene: 'lighthouse', pirate: 0.94,
-    sky: ['#3a4b5e', '#8fa3b5'], brick: ['#a4a094', '#7c786d', '#c4c0b2'], mortar: '#3e3b34', steel: ['#5d6e7c', '#3a4753'], ladder: ['#b07c45', '#6e4a25'], rope: '#d9c08e', panel: 'rgba(16,22,30,0.32)' },
+    sky: ['#3a4b5e', '#8fa3b5'], brick: ['#a4a094', '#7c786d', '#c4c0b2'], mortar: '#3e3b34', steel: ['#5d6e7c', '#3a4753'], ladder: ['#b07c45', '#6e4a25'], rope: '#d9c08e', panel: 'rgba(16,22,30,0.62)' },
   { id: 'warehouse', scene: 'warehouse', pirate: 0.98,
-    sky: ['#4b2f22', '#8a5a3c'], brick: ['#c99a55', '#9a6e35', '#e4b874'], mortar: '#4c3218', steel: ['#6f7f8c', '#47535e'], ladder: ['#9c6b37', '#5c3d1c'], rope: '#cfae78', panel: 'rgba(30,16,8,0.30)' },
+    sky: ['#4b2f22', '#8a5a3c'], brick: ['#c99a55', '#9a6e35', '#e4b874'], mortar: '#4c3218', steel: ['#6f7f8c', '#47535e'], ladder: ['#9c6b37', '#5c3d1c'], rope: '#cfae78', panel: 'rgba(30,16,8,0.62)' },
   { id: 'ice', scene: 'ice', pirate: 1.02,
-    sky: ['#0d1f3f', '#2f6f9e'], brick: ['#a8dcf2', '#6fb3d8', '#d8f3ff'], mortar: '#2a5a80', steel: ['#7b8ea3', '#4d5d70'], ladder: ['#b5834b', '#6f4c26'], rope: '#e6d8b4', panel: 'rgba(6,16,34,0.30)' },
+    sky: ['#0d1f3f', '#2f6f9e'], brick: ['#a8dcf2', '#6fb3d8', '#d8f3ff'], mortar: '#2a5a80', steel: ['#7b8ea3', '#4d5d70'], ladder: ['#b5834b', '#6f4c26'], rope: '#e6d8b4', panel: 'rgba(6,16,34,0.62)' },
   { id: 'cove', scene: 'cove', pirate: 1.06,
-    sky: ['#160b14', '#4a1f2a'], brick: ['#8b5a3a', '#643d26', '#ad7650'], mortar: '#2a160e', steel: ['#555a63', '#33373e'], ladder: ['#a36d36', '#603e1b'], rope: '#c9a46a', panel: 'rgba(10,4,8,0.34)' },
+    sky: ['#160b14', '#4a1f2a'], brick: ['#8b5a3a', '#643d26', '#ad7650'], mortar: '#2a160e', steel: ['#555a63', '#33373e'], ladder: ['#a36d36', '#603e1b'], rope: '#c9a46a', panel: 'rgba(10,4,8,0.62)' },
 ];
 
 /** n. bölümün (1..) ayarları — her şey buradan türetilir */

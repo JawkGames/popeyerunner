@@ -71,17 +71,21 @@ export const BOOST_ICONS = {
   head: (c) => drawPopeyeHead(c),
 };
 
-/** Kazma tuşu ikonu: dir -1 sol, +1 sağ (ok + tuğla) */
+/** Kazma tuşu ikonu: dir -1 sol, +1 sağ (çapraz alttaki tuğlaya inen kalın ok) */
 export function drawDigIcon(c, dir) {
   c.save(); c.scale(dir, 1);
-  shape(c, (p) => rrect(p, 0.02, 0.05, 0.4, 0.3, 0.04), '#c4543a', 0.04);
-  c.strokeStyle = '#5c2a1c'; c.lineWidth = 0.025;
-  c.beginPath(); c.moveTo(0.02, 0.2); c.lineTo(0.42, 0.2); c.moveTo(0.22, 0.05); c.lineTo(0.22, 0.2); c.moveTo(0.12, 0.2); c.lineTo(0.12, 0.35); c.moveTo(0.32, 0.2); c.lineTo(0.32, 0.35); c.stroke();
-  // yumruk + hareket çizgisi
-  ell(c, -0.12, -0.22, 0.16, 0.13, '#f4c48e', 0.5);
-  c.strokeStyle = OL; c.lineWidth = 0.05; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(0.0, -0.08); c.lineTo(0.12, 0.02); c.stroke();
-  shape(c, (p) => { p.moveTo(0.08, 0.04); p.lineTo(0.2, -0.0); p.lineTo(0.16, 0.12); p.closePath(); }, OL, 0.0);
+  // tuğla
+  shape(c, (p) => rrect(p, 0.0, 0.08, 0.44, 0.32, 0.05), vgrad(c, 0.08, 0.4, ['#e27a55', '#b4472f']), 0.045);
+  c.strokeStyle = '#5c2a1c'; c.lineWidth = 0.03;
+  c.beginPath(); c.moveTo(0.0, 0.24); c.lineTo(0.44, 0.24); c.moveTo(0.22, 0.08); c.lineTo(0.22, 0.24); c.moveTo(0.11, 0.24); c.lineTo(0.11, 0.4); c.moveTo(0.33, 0.24); c.lineTo(0.33, 0.4); c.stroke();
+  // çatlak
+  c.strokeStyle = '#1c120b'; c.lineWidth = 0.035;
+  c.beginPath(); c.moveTo(0.18, 0.1); c.lineTo(0.24, 0.2); c.lineTo(0.2, 0.3); c.stroke();
+  // ok
+  shape(c, (p) => {
+    p.moveTo(-0.38, -0.36); p.lineTo(-0.22, -0.44); p.lineTo(0.06, -0.08); p.lineTo(0.14, -0.16); p.lineTo(0.2, 0.06);
+    p.lineTo(-0.03, 0.04); p.lineTo(0.05, -0.04); p.closePath();
+  }, '#ffffff', 0.05);
   c.restore();
 }
 
