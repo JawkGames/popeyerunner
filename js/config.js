@@ -4,7 +4,7 @@
 import { deviceLanguage } from './lang/index.js';
 
 // Oyun sürümü (her değişiklikte artırılır; Android sürüm adı da buradan okunur)
-export const META = { surum: '1.0.0', ad: 'Popeye Runner' };
+export const META = { surum: '1.0.1', ad: 'Popeye Runner' };
 
 // ==================== REKLAM (AdMob) ====================
 export const AD_CONFIG = {

@@ -30,3 +30,4 @@ Müzik özgündür, kodla çalınır (`audio.js` `TUNES`).
 
 ## Sürümler
 - 1.0.0: İlk sürüm. 36 el tasarımı bölüm, 6 tema, kodla çizilmiş Popeye/korsan/karo/arka planlar, 16 dil, AdMob (gerçek kimlikler), Android derleme altyapısı.
+- 1.0.1: Telefonda yakın kamera (oyun alanı ekrana sığmayınca Popeye'yi izler, ~10 satır görünür), koyu oyun paneli, daha küçük ve saydam dokunmatik düğmeler, yeni kazma ikonu.
