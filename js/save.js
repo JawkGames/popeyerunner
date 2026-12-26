@@ -1,7 +1,8 @@
 // Kayıt (localStorage): ayarlar, açılan bölümler, rekorlar, kaldığın yer.
 
-import { DEFAULT_SETTINGS } from './config.js';
-import { LEVELS } from './levels.js';
+import { DEFAULT_SETTINGS, normalizeLevel } from './config.js';
+
+import { Economy, economyState } from './economy.js';
 
 const KEY = 'popeyerunner.v1';
 
@@ -15,6 +16,11 @@ export class Save {
         this.data.settings = { ...DEFAULT_SETTINGS, ...(raw.settings || {}) };
       }
     } catch (_) { /* bozuk kayıt: varsayılanlarla devam */ }
+    this.data.unlocked=normalizeLevel(this.data.unlocked);
+    if (!this.data.best||typeof this.data.best!=='object') this.data.best={};
+    if (this.data.checkpoint&&typeof this.data.checkpoint==='object') this.data.checkpoint.level=normalizeLevel(this.data.checkpoint.level); else this.data.checkpoint=null;
+    this.data.economy=economyState(this.data.economy,this.data.unlocked);
+    this.economy=new Economy(this.data.economy,()=>this.flush());
     this._timer = null;
   }
 
@@ -38,7 +44,7 @@ export class Save {
   }
 
   levelDone(n, points) {
-    this.data.unlocked = Math.max(this.data.unlocked, Math.min(LEVELS.length, n + 1));
+    this.data.unlocked = Math.max(this.data.unlocked, normalizeLevel(n + 1));
     this.data.best[n] = Math.max(this.data.best[n] || 0, points);
     this.touch();
   }

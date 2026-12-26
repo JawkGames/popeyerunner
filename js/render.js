@@ -9,6 +9,7 @@ import { drawBackground, drawCover } from './art/scenes.js';
 import { canvas, outlinedText } from './art/lib.js';
 import { setSpriteSize, popeyeFrame, pirateFrame, canFrame, blit, FRAMES } from './sprites.js';
 import { poseFor } from './actor.js';
+import { menuScene,harborScene,setSuit,propFrame } from './artpack.js';
 
 const KIND_IMG = { [T.BRICK]: 'brick', [T.TRAP]: 'trap', [T.STEEL]: 'steel', [T.LADDER]: 'ladder', [T.ROPE]: 'rope' };
 
@@ -49,7 +50,8 @@ export class Render {
 
   buildBg(world) {
     this.bg = canvas(this.W, this.H);
-    drawBackground(this.bg.getContext('2d'), this.W, this.H, world, null);
+    const c=this.bg.getContext('2d');
+    if(world.scene!=='harbor'||!harborScene(c,this.W,this.H)) drawBackground(c, this.W, this.H, world, null);
   }
 
   buildLayer(world, W) {
@@ -163,6 +165,7 @@ export class Render {
 
   drawPlayer(g, X, Y) {
     const ctx = this.ctx, pl = g.player, s = this.tile;
+    setSuit(g.save.economy.suit);
     let pose, fr, flip = pl.facing < 0;
     if (pl.state === 'dead') { pose = 'die'; fr = Math.min(FRAMES.die - 1, Math.floor((pl.t / PLAYER.deathTime) * FRAMES.die * 1.3)); }
     else if (pl.state === 'win') { pose = 'win'; fr = Math.floor(pl.t * 6) % FRAMES.win; }
@@ -186,7 +189,7 @@ export class Render {
       if (!this.coverCv) this.coverCv = canvas(this.W, this.H);
       const c = this.coverCv.getContext('2d');
       c.clearRect(0, 0, this.W, this.H);
-      drawCover(c, this.W, this.H, t);
+      if(!menuScene(c,this.W,this.H,t)) drawCover(c,this.W,this.H,t);
       this._coverT = t;
     }
     this.ctx.drawImage(this.coverCv, 0, 0);

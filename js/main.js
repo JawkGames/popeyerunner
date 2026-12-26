@@ -1,6 +1,7 @@
 // Açılış: yükleme ekranı (kapak siyah-beyazdan soldan sağa renklenir), modüllerin kurulması, oyun döngüsü.
 
 import { FIXED_DT } from './config.js';
+import { loadArt,menuScene,setSuit } from './artpack.js';
 import { platform } from './platform.js';
 import { Save } from './save.js';
 import { Localization } from './i18n.js';
@@ -16,6 +17,7 @@ const $ = (id) => document.getElementById(id);
 platform.applyBodyClass();
 
 const save = new Save();
+setSuit(save.economy.suit);
 const loc = new Localization(save.settings.lang);
 const audio = new AudioManager(save.settings);
 const input = new Input();
@@ -33,7 +35,7 @@ function paintCover() {
   const color = $('coverColor'), gray = $('coverGray');
   if (!color) return;
   color.width = w; color.height = h;
-  drawCover(color.getContext('2d'), w, h, 0);
+  if(!menuScene(color.getContext('2d'),w,h,0,'RUNNER',true))drawCover(color.getContext('2d'),w,h,0);
   gray.width = w; gray.height = h;
   gray.getContext('2d').drawImage(color, 0, 0);
 }
@@ -80,7 +82,10 @@ document.addEventListener('visibilitychange', () => {
   audio.setBackground(document.hidden);
   if (document.hidden) { input.reset(); ui.pause(); save.flush(); }
 });
-window.addEventListener('pagehide', () => save.flush());
+window.addEventListener('blur',()=>{audio.setBackground(true);input.reset();save.flush();});
+window.addEventListener('focus',()=>audio.setBackground(document.hidden));
+window.addEventListener('pagehide',()=>{audio.setBackground(true);save.flush();});
+window.addEventListener('pageshow',()=>audio.setBackground(document.hidden));
 const unlock = () => audio.unlock();
 window.addEventListener('pointerdown', unlock, { passive: true });
 window.addEventListener('keydown', unlock);
@@ -94,7 +99,8 @@ paintCover();
 requestAnimationFrame(loadingFrame);
 (async () => {
   setProgress(0.1);
-  await loc.init();
+  await Promise.all([loc.init(),loadArt()]);
+  paintCover();
   ui.applyTexts();
   setProgress(0.25);
   await audio.preload((p) => setProgress(0.25 + p * 0.7));

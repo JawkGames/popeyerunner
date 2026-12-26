@@ -21,15 +21,20 @@
 
   <!-- Ana menü (arka plan sahnesi tuvale çizilir) -->
   <div id="menu" class="hidden">
+    <div id="menuWallet" class="wallet"></div><h1 id="menuTitle"><span>POPEYE</span><span>RUNNER</span></h1>
     <div id="menuGrid">
       <button class="btn big" id="btnContinue" data-i18n="continue"></button>
-      <button class="btn big" id="btnPlay" data-i18n="play"></button>
+      <button class="btn big" id="btnPlay" data-i18n="startPlay"></button>
       <button class="btn" id="btnLevels" data-i18n="levels"></button>
+      <button class="btn" id="btnWardrobe" data-i18n="wardrobe"></button>
+      <button class="btn" id="btnSkills" data-i18n="skills"></button>
+      <button class="btn gold" id="btnChest" data-i18n="chest"></button>
       <button class="btn" id="btnHowto" data-i18n="howto"></button>
     </div>
     <div class="corner">
       <button class="ico web-only" id="btnFsMenu"></button>
       <button class="ico" id="btnLang"></button>
+      <button class="ico native-only" id="btnPrivacy"></button>
       <button class="ico" id="btnSoundMenu"></button>
     </div>
     <div id="credit"></div>
@@ -41,6 +46,7 @@
       <div id="hudStage"></div>
       <div id="hudLives"></div>
       <div id="hudLeft"></div>
+      <div id="hudWallet"></div>
     </div>
     <div class="hud-mid">
       <div id="hudScore">0</div>
@@ -49,6 +55,7 @@
     <div class="hud-right">
       <button class="ico glow" id="btnBoost"></button>
       <button class="ico" id="btnSound"></button>
+      <button class="ico" id="btnLangHud"></button>
       <button class="ico" id="btnPause"></button>
       <button class="ico web-only fs" id="btnFs"></button>
     </div>

@@ -31,3 +31,9 @@ Müzik özgündür, kodla çalınır (`audio.js` `TUNES`).
 ## Sürümler
 - 1.0.0: İlk sürüm. 36 el tasarımı bölüm, 6 tema, kodla çizilmiş Popeye/korsan/karo/arka planlar, 16 dil, AdMob (gerçek kimlikler), Android derleme altyapısı.
 - 1.0.1: Telefonda yakın kamera (oyun alanı ekrana sığmayınca Popeye'yi izler, ~10 satır görünür), koyu oyun paneli, daha küçük ve saydam dokunmatik düğmeler, yeni kazma ikonu.
+
+## v1.1.0 — sonsuz liman arcade güncellemesi
+- İlk 36 orijinal bölüm korunur, sonrasında deterministik ve sınırsız üretim; zorluk eğrisi güvenli üst sınırlarla artar. Menü ve ilerleme artık toplam bölüm sınırı göstermez.
+- Altın bakiyesi, 8 üniforma, 4 kalıcı beceri, isteğe bağlı ödüllü reklam ilerlemesi, günlük 1 ücretsiz 80 altın + en fazla 6 ödüllü 100 altın seçeneği, bölüm altını ikiye katlama (tek sefer) ve mevcut güç/devam reklamları. Reklamsız aynı bölüm yeniden denenebilir.
+- 12 farklı gövde animasyon pozu, dört korsan, 12 nesne, gerçek alpha kaynak PNG ve WebP çalışma atlası. Parlak lacivert/krem/yeşil/altın panel, Lilita One, geniş tuşlar, dil listesi ve üç ses kademesi.
+- AdMob UMP izin kontrolü ve gerçek SDK ödül olayı şart; mevcut reklam birimi kimlikleri aynı. İlk iki tamamlanan bölümde normal geçiş yok. Geçiş arası 110 sn, son ödülden sonra 60 sn. Doğrudan Android/iOS paketleme yapılmadı.

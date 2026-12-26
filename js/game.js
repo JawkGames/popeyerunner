@@ -1,8 +1,8 @@
 // Oyun kuralları: bölüm yükleme, durumlar, puan, çarpışma, çukur kapanması, güçler, yol haritası (yapay zekâ).
 // Durumlar: menu | ready (ilk tuşu bekler) | play | dead | win | over
 
-import { COLS, ROWS, PLAYER, PIRATE, SCORE, SUPER, BOOST_SPECS, LEVELS_PER_WORLD, levelSpec } from './config.js';
-import { LEVELS } from './levels.js';
+import { COLS, ROWS, PLAYER, PIRATE, SCORE, SUPER, BOOST_SPECS, LEVELS_PER_WORLD, levelSpec, normalizeLevel } from './config.js';
+import { levelRows } from './endless.js';
 import { World } from './world.js';
 import { Player } from './player.js';
 import { Pirate, spawnCell } from './pirate.js';
@@ -28,13 +28,12 @@ export class Game {
   }
 
   get inLevel() { return this.state !== 'menu'; }
-  get levelCount() { return LEVELS.length; }
 
   rand() { this._seed ^= this._seed << 13; this._seed ^= this._seed >>> 17; this._seed ^= this._seed << 5; return ((this._seed >>> 0) % 1000003) / 1000003; }
 
   toMenu() { this.state = 'menu'; this.paused = false; }
 
-  startRun(n, score = 0, lives = PLAYER.lives) {
+  startRun(n, score = 0, lives = this.startLives()) {
     this.score = score; this.lives = lives;
     this.boosts.clear();
     this._boostLevel = 0;
@@ -42,9 +41,10 @@ export class Game {
   }
 
   loadLevel(n) {
-    this.levelNo = Math.max(1, Math.min(LEVELS.length, n));
+    this.levelNo = normalizeLevel(n);
     this.spec = levelSpec(this.levelNo);
-    this.world = new World(LEVELS[this.levelNo - 1]);
+    this.world = new World(levelRows(this.levelNo));
+    this.stageGold=0;this.stageDoubled=false;this._clearShown=false;
     const [pc, pr] = this.world.playerStart;
     this.player = new Player(pc, pr);
     this.pirates = this.world.pirateStarts.map(([c, r], i) => new Pirate(c, r, i));
@@ -65,6 +65,8 @@ export class Game {
     this.ui.onLevelStart(this);
   }
 
+  startLives() { return Math.min(PLAYER.maxLives,PLAYER.lives+this.save.economy.rank('heart')); }
+
   // ==================== güçler ====================
   grantAdBoost(id, long) {
     const spec = BOOST_SPECS[id];
@@ -82,6 +84,8 @@ export class Game {
   applyMods() {
     const m = {};
     for (const [id] of this.boosts) Object.assign(m, BOOST_SPECS[id].mods);
+    m.speed=(m.speed||0)+.04*this.save.economy.rank('boots');
+    m.hold=(m.hold||1)+.15*this.save.economy.rank('hold');
     if (this.superT > 0) m.muscle = 1;
     this.mods = m;
     if (this.world) this.world.holdMul = m.hold || 1;
@@ -157,7 +161,7 @@ export class Game {
   collect(it) {
     this.world.takeItem(it.c, it.r);
     if (it.gold) {
-      this.superT = SUPER.time;
+      this.superT = SUPER.time + this.save.economy.rank('spinach');
       this.applyMods();
       this.addScore(SCORE.power, it.c + 0.5, it.r);
       this.audio.play('pickup');
@@ -211,6 +215,9 @@ export class Game {
     this.audio.play('clear');
     this.audio.stopMusic();
     this.save.levelDone(this.levelNo, this.score - this.levelStartScore);
+    this.stageGold=Math.min(180,25+Math.floor(Math.max(0,this.score-this.levelStartScore)/250));
+    this.save.economy.earn(this.stageGold);
+    this.save.setCheckpoint({level:this.levelNo+1,score:this.score,lives:this.lives});
   }
 
   respawnPirate(p) {
@@ -300,7 +307,7 @@ export class Game {
     this.lives -= 1;
     if (this.lives <= 0) {
       this.state = 'over';
-      this.save.clearCheckpoint();
+      this.save.setCheckpoint({level:this.levelNo,score:this.levelStartScore,lives:this.startLives()});
       this.audio.play('gameover');
       this.ui.showGameOver(this);
       return;
@@ -311,17 +318,33 @@ export class Game {
   }
 
   // ==================== bölüm sonu / oyun bitti seçenekleri ====================
-  doubleStageScore() { this.addScore(this.score - this.levelStartScore); }
+  doubleStageScore() {
+    if(this.state!=='win'||this.stageDoubled)return false;
+    this.stageDoubled=true; this.addScore(this.score-this.levelStartScore);
+    this.save.economy.earn(this.stageGold);this.save.setCheckpoint({level:this.levelNo+1,score:this.score,lives:this.lives});return true;
+  }
 
   nextLevel() {
-    if (this.levelNo >= LEVELS.length) { this.state = 'over'; this.save.clearCheckpoint(); this.audio.play('victory'); this.ui.showVictory(this); return; }
     this.loadLevel(this.levelNo + 1);
   }
 
-  reviveHere() { this.lives = 3; this.loadLevel(this.levelNo); }
+  reviveHere() {
+    // Paid continuation preserves collected spinach and score; returning
+    // carried spinach before resetting pirates avoids lost objectives.
+    this.lives=3;
+    for(const p of this.pirates)if(p.carry){this.world.returnItem(p.carry.it,p.cellC,p.cellR);p.carry=null;}
+    this.world.carried=0;this.world.holes.clear();this.world.dirty=true;
+    this.player=new Player(...this.world.playerStart);
+    this.pirates=this.world.pirateStarts.map(([c,r],i)=>new Pirate(c,r,i));
+    this.state='ready';this.paused=false;this.superT=0;this.time=0;this.applyMods();this.buildFlow();
+    this.save.setCheckpoint({level:this.levelNo,score:this.levelStartScore,lives:this.lives});
+    if(this.onLevelReady)this.onLevelReady(this);
+    this.audio.music(this.spec.music);this.ui.onLevelStart(this);
+  }
+  retryFree(){const base=this.levelStartScore;this.startRun(this.levelNo,base,this.startLives());}
   restartStage() { this.lives = 1; this.loadLevel(this.levelNo); }
   restartWorld() {
     const first = Math.floor((this.levelNo - 1) / LEVELS_PER_WORLD) * LEVELS_PER_WORLD + 1;
-    this.startRun(first, 0, PLAYER.lives);
+    this.startRun(first, 0, this.startLives());
   }
 }

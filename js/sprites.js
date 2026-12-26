@@ -4,6 +4,7 @@
 import { canvas, prep } from './art/lib.js';
 import { drawPopeye, drawPirate } from './art/chars.js';
 import { drawCan } from './art/items.js';
+import { heroFrame,foeFrame,propFrame,getSuit } from './artpack.js';
 
 // Poz başına kare sayısı
 export const FRAMES = { stand: 2, run: 8, climb: 4, rope: 4, fall: 2, dig: 4, die: 10, win: 4, trapped: 4 };
@@ -28,6 +29,7 @@ function make(key, draw) {
     c.scale(size, size);
     draw(c);
     cache.set(key, cv);
+    if(cache.size>240)cache.delete(cache.keys().next().value);
   }
   return cv;
 }
@@ -35,15 +37,20 @@ function make(key, draw) {
 const frameT = (pose, i) => (pose === 'die' || pose === 'dig' ? i / (FRAMES[pose] - 1) : i / FRAMES[pose]);
 
 export function popeyeFrame(pose, i) {
-  return make(`p|${pose}|${i}`, (c) => drawPopeye(c, pose, frameT(pose, i)));
+  return make(`p|${getSuit()}|${pose}|${i}`, (c) => {
+    if(!heroFrame(c,pose,i,0,-.73,1.48,1.48))drawPopeye(c, pose, frameT(pose, i));
+  });
 }
 
 export function pirateFrame(pose, i, variant, carry) {
-  return make(`k|${pose}|${i}|${variant}|${carry ? 1 : 0}`, (c) => drawPirate(c, pose, frameT(pose, i), variant, carry));
+  return make(`k|${pose}|${i}|${variant}|${carry ? 1 : 0}`, (c) => {
+    if(!foeFrame(c,variant,pose,i,0,-.65,1.30,1.30))drawPirate(c, pose, frameT(pose, i), variant, carry);
+    else if(carry)propFrame(c,'can',-.25,-.53,.38);
+  });
 }
 
 export function canFrame(gold) {
-  return make(`can|${gold ? 1 : 0}`, (c) => { c.translate(0, -0.34); drawCan(c, gold); });
+  return make(`can|${gold ? 1 : 0}`, (c) => { c.translate(0, -0.34); if(!propFrame(c,gold?'goldCan':'can',0,0,.72))drawCan(c, gold); });
 }
 
 /** Kareyi oyuncunun konumuna basar: (x, y) ayak noktası piksel, flip: sola bakış */

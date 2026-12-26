@@ -11,8 +11,12 @@ endorsed by King Features Syndicate, Hearst Holdings or any other rights holder.
 
 ## Gameplay
 An independent tribute to classic 1980s run-and-dig puzzle platformers. No ROMs, code, level layouts, sprites, music or sound
-from any other game are used. All 36 levels, characters and artwork are original; all artwork is drawn in code.
+from any other game are used. The original 36 levels are preserved; new levels are generated and validated with the movement graph. Art is original Jawk Games material, generated for this revision and shared between Runner and Maze.
 
 ## Sound
 Sound effects: SFX Kit by Wyzowl — https://github.com/wyzowl/sfx-kit — CC0 1.0 (public domain), OGG.
 Music is original and generated in code.
+
+## Art and font
+- New sailor (12 poses), original pirate crew (16 poses), 12 nautical props and sunny harbor illustration: OpenAI ImageGen, generated for Jawk Games; runtime image atlases are local. Source sheets `tools/art-source` are normalized true-alpha PNG with clear gutters. Eight uniform colorways are created from the original source by remapping blue clothing only. Existing game geometry and certain original theme scenery, ladders/ropes, wall textures, effects and fallback icons are drawn by existing original code.
+- Lilita One font from the user’s Popeye Marble/Road project, licensed under SIL Open Font License 1.1; see `assets/font/OFL.txt`.

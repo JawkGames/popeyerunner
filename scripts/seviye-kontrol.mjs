@@ -6,6 +6,7 @@
 
 import { LEVELS, parseLevel } from '../js/levels.js';
 import { COLS, ROWS, T } from '../js/config.js';
+import { levelRows,verifyGeneratedRows } from '../js/endless.js';
 import { neighbors, standsAt, isSolid } from '../js/movegraph.js';
 
 function gridOf(L, exitOpen) {
@@ -40,6 +41,7 @@ function reachFrom(L, start, exitOpen) {
 function check(n, verbose) {
   const errs = [];
   let L;
+  if(n>LEVELS.length){const rows=levelRows(n);if(verbose)console.log(rows.join("\n"));return verifyGeneratedRows(rows)?[]:["sonsuz bölüm hareket grafiği geçersiz"];}
   try { L = parseLevel(LEVELS[n - 1]); } catch (e) { return [`ayrıştırma: ${e.message}`]; }
   if (!L.player) errs.push('oyuncu (P) yok');
   if (!L.pirates.length) errs.push('korsan (0) yok');
@@ -84,7 +86,7 @@ function check(n, verbose) {
 
 const one = Number(process.argv[2]);
 let bad = 0;
-for (let n = 1; n <= LEVELS.length; n++) {
+for (let n = one || 1; n <= (one || LEVELS.length); n++) {
   if (one && n !== one) continue;
   const e = check(n, Boolean(one));
   if (e.length) { bad++; console.log(`Bölüm ${n}: ${e.join(' · ')}`); }

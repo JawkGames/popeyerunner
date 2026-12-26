@@ -13,7 +13,7 @@ Merdiven ve halatlı bölümlerde ıspanak toplanan, zemin kazılarak korsanlar�
 - Karakter Popeye her dilde "Popeye" kalır. Düşmanlar **özgün korsanlardır** (Bluto 1932 sonrası, telifli; kullanılmaz). Orijinal "koş ve kaz" oyununun adı, bölümleri, görselleri kullanılmaz.
 
 ## Bölüm tasarımı
-- Bölümler `js/levels.js` (26 sütun × 14 satır, harf tablosu dosyanın başında). 6 dünya × 6 bölüm (`LEVELS_PER_WORLD`).
+- İlk 36 orijinal bölüm `js/levels.js` (26×14); daha sonrası `js/endless.js::levelRows` ile tohumlu, güçlü hareket grafiğinden doğrulanan, 6 temanın döndüğü sınırsız bölümler.
 - Yeni bölüm: `tools/bolumler.py` içinde koordinatla tasarla (`tools/bolum_yardim.py` yardımcıları), `tools/yap.sh` çıktıyı levels.js'e yazar ve denetleyiciyi çalıştırır. 1-1 ve 1-2 levels.js içinde elle yazılıdır (yap.sh "1-3"ten sonrasını değiştirir).
 - Kurallar: merdiven en alttan tutulmalı (havada başlayan merdivene çıkılamaz); ıspanak halat/merdiven karesine konmaz (o kare boş olur); korsan halat karesine konmaz; kaçış merdiveni (E) en üst sıraya (0) ulaşmalı. Tuzak tuğla (X) dizisi yürüme yolunu böler: denetleyici bunu yakalar.
 
@@ -23,3 +23,9 @@ Merdiven ve halatlı bölümlerde ıspanak toplanan, zemin kazılarak korsanlar�
 - Çizim: `art/` (lib: kontur+dolgu yardımcıları, tiles: dünya stiline göre karolar, chars: Popeye + korsan iskeleti ve pozları, items: ıspanak kutusu + ikonlar, scenes: 6 arka plan + kapak). `sprites.js` karakter karelerini kare boyunda önbelleğe alır; `render.js` her karede yalnız hazır tuvalleri basar. Resim dosyası yok, her şey kodla çizilir.
 - Arayüz `ui.js` (HTML katmanı), `input.js` (klavye + yön takımı + 2 kazma tuşu), `audio.js` (OGG efekt + kodla müzik, 3 adımlı ses tuşu), `ads.js` (AdMob; tarayıcıda "TEST" perdesi), `platform.js` (uygulama/tarayıcı tespiti, `web-only` sınıfı uygulamada gizlenir).
 - Tarayıcı kısayolları: O tam ekran, Esc/P duraklat, B güç menüsü, N/L sonraki/önceki bölüm (yalnız tarayıcı). Hareket: oklar/WASD, kazma: Q/Z (sol), E/X (sağ).
+
+## v1.1.0 ortak Jawk Games revizyonu
+- `npm test` otomatik testleri çalıştırır. İlk 36 bölüm korunur; sınır yok. Seviye seçici dörtlü dünya sayfalıdır, kayıt geriye uyumludur. Yeni kayıt anahtarı kullanılmaz.
+- `js/economy.js`: altın, kostüm, beceri, günlük ücretsiz ve ödüllü sandık (kesin altın miktarları). `js/economy-ui.js`: arayüz; `js/economy-words.js`: Marble’dan seçilmiş 16 dil etiketi. Reklamla ilerleme ancak kazanım SDK olayından sonra gerçekleşir.
+- `js/artpack.js`: 12 Popeye pozu, 8 giysi rengi, 16 korsan pozu, 12 nesne, JPEG olmayan gerçek alfa WebP atlasları, sıcak liman arka planı; `tools/art-source` şeffaf PNG kaynakları, `tools/pack-art.py` tekrar üretir. Road tarzı menü, daha büyük mobil tuşlar, üst kenarda ses+dil.
+- Gerçek cihaz/yasal mağaza testleri sahibi tarafından; paketleme veya mağaza gönderimi yalnızca açık talep.

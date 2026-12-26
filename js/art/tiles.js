@@ -2,6 +2,7 @@
 // Stil tablosu: dünya kimliği -> tuğla stili. Yeni dünya = STYLE'a bir satır.
 
 import { canvas, prep, vgrad, lighten, darken, rng, rrect, OL } from './lib.js';
+import { propFrame } from '../artpack.js';
 
 const STYLE = { harbor: 'brick', ship: 'plank', lighthouse: 'stone', warehouse: 'crate', ice: 'ice', cove: 'rock' };
 
@@ -17,6 +18,9 @@ export function tileImage(world, kind, size) {
     prep(c);
     c.scale(size, size);
     DRAW[kind](c, world, size);
+    // Only use new generated tile art where type is immediately recognizable.
+    if(kind==='steel')propFrame(c,'steel',.5,.5,1.07);
+    if(kind==='brick'&&['harbor','warehouse','ship'].includes(world.id))propFrame(c,'crate',.5,.5,1.07);
     cache.set(key, cv);
   }
   return cv;

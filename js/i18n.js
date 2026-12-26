@@ -2,6 +2,7 @@
 // İngilizce hep yüklüdür; seçilen dil dosyası gerektiğinde indirilir. Eksik anahtar İngilizceden gösterilir.
 
 import EN from './lang/en.js';
+import { WORDS } from './economy-words.js';
 import { LANGUAGES, LANG_CODES } from './lang/index.js';
 
 const cache = { en: EN };
@@ -38,7 +39,9 @@ export class Localization {
     const parts = key.split('.');
     const get = (root) => parts.reduce((cur, p) => (cur && Object.prototype.hasOwnProperty.call(cur, p) ? cur[p] : undefined), root);
     let v = get(cache[this.lang]);
+    if (v === undefined) v = get(WORDS[this.lang]||WORDS.en);
     if (v === undefined) v = get(EN);
+    if (v === undefined) v = get(WORDS.en);
     if (v === undefined) return key;
     if (vars) for (const k of Object.keys(vars)) v = v.split(`{${k}}`).join(vars[k]);
     return v;
